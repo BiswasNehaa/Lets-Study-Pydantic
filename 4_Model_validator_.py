@@ -1,7 +1,10 @@
-# Feild Validator is a class method
+"""
+Model validator used to valid many field together.
+"""
 
 
-from pydantic import BaseModel , EmailStr , AnyUrl , Field , field_validator
+
+from pydantic import BaseModel , EmailStr , AnyUrl , Field, model_validator
 #Field used for custom data validation
 
 from typing import List, Dict , Optional, Annotated
@@ -22,20 +25,12 @@ class Patient (BaseModel):
     allergies: Optional[List[str]] =None
     contact_details : Dict[str,str]
     
-    @field_validator('email')
-    @classmethod
-    def email_validator (cls, value):
-        valid_domains=['hdfc.com','icici.com']
-        
-        #abc@gmail.com
-        domain_name=value.split('@')
-        
-        if domain_name not in valid_domains:
-            raise ValueError("not a valid domain")
-        else:
-            return value
-        
-        
+    
+    @model_validator(mode='after')
+    def validate_emergency_contact(self):
+        if model.age > 60 and 'emergency' not in model.contact:
+           raise ValueError("Patient of age more than 60 needs an emergency contact number") 
+        return self
  
 def insert_patient_data(patient :Patient):
     print(patient.name)
@@ -47,7 +42,7 @@ def update_patient_data(patient :Patient):
     print(patient.age)
     print('updated')
     
-patient_info = {'name':'ABC', 'age':30, 'weight':75.2 ,'email':'abc@gmail.com' ,'married':True , 'allergies':{'pollen','dust'}, 'contact_details':{'ph':'165656'}}
+patient_info = {'name':'ABC', 'age':30, 'weight':75.2 ,'email':'abc@gmail.com', 'married':True , 'allergies':{'pollen','dust'}, 'contact_details':{'ph':'165656'}}
 
 #craate a class obj
 Patient1 = Patient(**patient_info)
