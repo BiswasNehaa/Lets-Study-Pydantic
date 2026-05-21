@@ -1,14 +1,22 @@
-from pydantic import BaseModel
-from typing import List, Dict
+from pydantic import BaseModel , EmailStr , AnyUrl , Field
+#Field used for custom data validation
+
+from typing import List, Dict , Optional, Annotated
+#using Feild and annodation we attach metadata 
 
 class Patient (BaseModel):
     
     #define schema
-    name: str
-    age: int
-    weight : float
-    married : bool
-    allergies: List[str]
+    #name: str =Field(max_length=50)
+    name: Annotated[str ,Field(max_length=50, title='name of the patients', 
+                               description="enter name in less than 50 letters",
+                               examples=['abc','dds'])]
+    age: int =Field(gt=0 , lt=120)
+    weight : float =Field(gt=0, strict=True)  # weighr should be greater than 0
+    #strict will only take float no type conversion will take place
+    email: EmailStr
+    married : bool = False  # default value 
+    allergies: Optional[List[str]] =None
     contact_details : Dict[str,str]
     
  
@@ -22,7 +30,7 @@ def update_patient_data(patient :Patient):
     print(patient.age)
     print('updated')
     
-patient_info = {'name':'ABC', 'age':30, 'weight':75.2 , 'married':True , 'allergies':{'pollen','dust'}, 'contact_details':{'ph':'165656'}}
+patient_info = {'name':'ABC', 'age':30, 'weight':75.2 ,'email':'abc@gmail.com', 'married':True , 'allergies':{'pollen','dust'}, 'contact_details':{'ph':'165656'}}
 
 #craate a class obj
 Patient1 = Patient(**patient_info)
